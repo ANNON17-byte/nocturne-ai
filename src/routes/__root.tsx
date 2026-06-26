@@ -100,6 +100,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Autonomous AI agents that orchestrate, observe, and act on your data in real time.",
       },
+      { name: "description", content: "AI DataForge is a premium AI-powered data automation platform landing page." },
+      { property: "og:description", content: "AI DataForge is a premium AI-powered data automation platform landing page." },
+      { name: "twitter:description", content: "AI DataForge is a premium AI-powered data automation platform landing page." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/OI715HVTn0OtlvGFZqJeDDQRbrt2/social-images/social-1782450514574-ChatGPT_Image_Jun_26,_2026,_10_38_17_AM.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/OI715HVTn0OtlvGFZqJeDDQRbrt2/social-images/social-1782450514574-ChatGPT_Image_Jun_26,_2026,_10_38_17_AM.webp" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
