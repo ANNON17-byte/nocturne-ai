@@ -309,6 +309,7 @@ export function Workflow() {
 /* -------------------------------------------------------------------------- */
 
 export function Platform() {
+  const [activeTab, setActiveTab] = useState<"overview" | "topology" | "security">("overview");
   const [dataPoints, setDataPoints] = useState<number[]>(Array.from({ length: 20 }, () => 50));
 
   useEffect(() => {
@@ -322,12 +323,122 @@ export function Platform() {
     return () => clearInterval(timer);
   }, []);
 
-  // Generate SVG path for the chart
   const pathData = dataPoints.reduce((acc, val, i) => {
     const x = (i / (dataPoints.length - 1)) * 100;
     const y = 100 - val;
     return acc === "" ? `M ${x} ${y}` : `${acc} L ${x} ${y}`;
   }, "");
+
+  const renderContent = () => {
+    if (activeTab === "overview") {
+      return (
+        <div className="h-full flex flex-col gap-6 animate-in fade-in zoom-in-95 duration-500">
+          <div className="grid grid-cols-3 gap-4">
+            <div className="glass-strong rounded-xl p-4 flex flex-col gap-1 border-arctic/10">
+              <span className="text-xs font-mono text-muted-foreground uppercase">CPU Load</span>
+              <span className="text-2xl font-bold text-foreground">{(dataPoints[dataPoints.length - 1]).toFixed(1)}%</span>
+            </div>
+            <div className="glass-strong rounded-xl p-4 flex flex-col gap-1 border-arctic/10">
+              <span className="text-xs font-mono text-muted-foreground uppercase">Memory</span>
+              <span className="text-2xl font-bold text-foreground">14.2 GB</span>
+            </div>
+            <div className="glass-strong rounded-xl p-4 flex flex-col gap-1 border-arctic/10">
+              <span className="text-xs font-mono text-muted-foreground uppercase">Network I/O</span>
+              <span className="text-2xl font-bold text-foreground">842 MB/s</span>
+            </div>
+          </div>
+          
+          <div className="flex-1 glass-strong rounded-xl border border-arctic/10 overflow-hidden relative group">
+            <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
+              <IconPulse className="size-4 text-mint" />
+              <span className="text-sm font-bold">System Load Timeline</span>
+            </div>
+            <div className="absolute bottom-0 left-0 right-0 h-48 flex items-end">
+              <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" className="overflow-visible">
+                <defs>
+                  <linearGradient id="chartGradient2" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--mint)" stopOpacity="0.3" />
+                    <stop offset="100%" stopColor="var(--mint)" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d={`${pathData} L 100 100 L 0 100 Z`}
+                  fill="url(#chartGradient2)"
+                />
+                <path
+                  d={pathData}
+                  fill="none"
+                  stroke="var(--mint)"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="drop-shadow-[0_0_8px_rgba(0,255,150,0.5)]"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    
+    if (activeTab === "topology") {
+      return (
+        <div className="h-full flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-500 relative">
+          <div className="absolute top-0 left-0 z-10">
+            <h3 className="font-display font-bold text-lg text-forsythia">Autonomous neural routing</h3>
+            <p className="text-muted-foreground text-sm max-w-sm mt-2">
+              Agents reason over your topology and route work to the most efficient compute, model, and region — in milliseconds.
+            </p>
+          </div>
+          <div className="flex-1 flex items-center justify-center opacity-80 mt-12">
+            <svg viewBox="0 0 200 200" className="w-full max-w-md" style={{ filter: "drop-shadow(0 0 15px rgba(255,200,1,0.3))" }}>
+              <path d="M 50 150 L 150 50 M 50 150 L 150 150 M 150 50 L 150 150" stroke="rgba(255,255,255,0.1)" strokeWidth="1.5" fill="none" />
+              <circle cx="50" cy="150" r="5" fill="var(--forsythia)" className="animate-pulse" />
+              <circle cx="150" cy="50" r="5" fill="var(--mint)" className="animate-pulse" style={{ animationDelay: "1s" }} />
+              <circle cx="150" cy="150" r="5" fill="var(--saffron)" className="animate-pulse" style={{ animationDelay: "2s" }} />
+              
+              <circle r="3" fill="#fff">
+                <animateMotion dur="2s" repeatCount="indefinite" path="M 50 150 L 150 50" />
+              </circle>
+              <circle r="3" fill="#fff">
+                <animateMotion dur="1.5s" repeatCount="indefinite" path="M 150 50 L 150 150" />
+              </circle>
+              <circle r="3" fill="#fff">
+                <animateMotion dur="2.5s" repeatCount="indefinite" path="M 150 150 L 50 150" />
+              </circle>
+            </svg>
+          </div>
+        </div>
+      );
+    }
+    
+    return (
+      <div className="h-full flex flex-col gap-6 animate-in fade-in zoom-in-95 duration-500">
+        <div className="flex items-center justify-between border-b border-arctic/10 pb-4">
+          <div className="flex items-center gap-3">
+            <IconShield className="size-5 text-saffron" />
+            <h3 className="font-display font-bold text-lg text-foreground">Security & Compliance</h3>
+          </div>
+          <div className="inline-flex items-center gap-2 rounded-full border border-mint/20 bg-mint/10 px-3 py-1 text-xs font-medium text-mint uppercase tracking-wider">
+            System Secure
+          </div>
+        </div>
+        
+        <div className="flex-1 bg-black/40 rounded-xl font-mono text-xs p-4 overflow-hidden border border-arctic/10 relative">
+          <div className="absolute top-0 left-0 w-full h-8 bg-gradient-to-b from-black/80 to-transparent z-10" />
+          <div className="space-y-3 opacity-80 animate-pulse">
+            <div className="flex gap-4"><span className="text-muted-foreground">11:42:01</span><span className="text-mint">[OK]</span><span className="text-foreground/80">PII Masking applied to transform_jobs</span></div>
+            <div className="flex gap-4"><span className="text-muted-foreground">11:42:05</span><span className="text-mint">[OK]</span><span className="text-foreground/80">VPC Peering connection verified</span></div>
+            <div className="flex gap-4"><span className="text-muted-foreground">11:42:09</span><span className="text-mint">[OK]</span><span className="text-foreground/80">Role-based access validated</span></div>
+            <div className="flex gap-4"><span className="text-muted-foreground">11:42:15</span><span className="text-mint">[OK]</span><span className="text-foreground/80">Audit logs exported to S3</span></div>
+            <div className="flex gap-4"><span className="text-muted-foreground">11:42:19</span><span className="text-mint">[OK]</span><span className="text-foreground/80">Zero-trust token rotated</span></div>
+            <div className="flex gap-4"><span className="text-muted-foreground">11:42:24</span><span className="text-forsythia">[WARN]</span><span className="text-foreground/80">High rate of API queries from 192.168.x.x</span></div>
+            <div className="flex gap-4"><span className="text-muted-foreground">11:42:25</span><span className="text-mint">[OK]</span><span className="text-foreground/80">Rate limit enforced automatically</span></div>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <section className="relative mx-auto flex w-[min(1180px,calc(100%-1.5rem))] flex-col gap-12 py-24 items-center">
@@ -344,69 +455,52 @@ export function Platform() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
-        {/* Routing Card */}
-        <div className="glass-strong rounded-2xl p-6 flex flex-col gap-4 overflow-hidden relative min-h-[360px] group transition-all duration-500 hover:-translate-y-2 hover:border-forsythia/30 hover:shadow-[0_15px_40px_rgba(255,200,1,0.15)] hover:bg-white/[0.02]">
-          <div className="flex items-center gap-3 mb-2">
-            <IconFlow className="size-5 text-forsythia shrink-0 transition-transform group-hover:scale-110 group-hover:drop-shadow-[0_0_8px_rgba(255,200,1,0.6)]" />
-            <h3 className="font-display font-bold text-lg group-hover:text-forsythia transition-colors">Autonomous neural routing</h3>
+      <div className="w-full max-w-5xl h-[500px] glass-strong rounded-2xl border border-arctic/20 shadow-[0_0_50px_rgba(255,200,1,0.05)] overflow-hidden flex flex-col">
+        {/* macOS style title bar */}
+        <div className="h-12 bg-white/5 border-b border-arctic/10 flex items-center px-4 gap-2">
+          <div className="flex gap-2">
+            <div className="size-3 rounded-full bg-red-500/80" />
+            <div className="size-3 rounded-full bg-yellow-500/80" />
+            <div className="size-3 rounded-full bg-green-500/80" />
           </div>
-          <p className="text-muted-foreground text-sm max-w-sm relative z-10 group-hover:text-foreground/80 transition-colors">
-            Agents reason over your topology and route work to the most efficient compute, model, and region — in milliseconds.
-          </p>
-          
-          {/* Animated nodes visual */}
-          <div className="absolute -bottom-10 -right-10 w-full h-full opacity-40 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none">
-            <svg viewBox="0 0 200 200" className="w-full h-full" style={{ filter: "drop-shadow(0 0 10px rgba(255,200,1,0.5))" }}>
-              <path d="M 50 150 L 150 50 M 50 150 L 150 150 M 150 50 L 150 150" stroke="rgba(255,255,255,0.1)" strokeWidth="1" fill="none" className="group-hover:stroke-[rgba(255,200,1,0.3)] transition-colors duration-500" />
-              <circle cx="50" cy="150" r="4" fill="var(--forsythia)" className="animate-pulse" />
-              <circle cx="150" cy="50" r="4" fill="var(--mint)" className="animate-pulse" style={{ animationDelay: "1s" }} />
-              <circle cx="150" cy="150" r="4" fill="var(--saffron)" className="animate-pulse" style={{ animationDelay: "2s" }} />
-              
-              <circle r="2" fill="#fff" className="group-hover:fill-forsythia transition-colors">
-                <animateMotion dur="3s" repeatCount="indefinite" path="M 50 150 L 150 50" />
-              </circle>
-              <circle r="2" fill="#fff" className="group-hover:fill-mint transition-colors">
-                <animateMotion dur="2.5s" repeatCount="indefinite" path="M 150 50 L 150 150" />
-              </circle>
-            </svg>
+          <div className="mx-auto text-xs font-medium text-muted-foreground/80 hidden sm:block">
+            nocturne.ai / dashboard
           </div>
         </div>
-
-        {/* Observability Card */}
-        <div className="glass-strong rounded-2xl p-6 flex flex-col gap-4 overflow-hidden relative min-h-[360px] group transition-all duration-500 hover:-translate-y-2 hover:border-mint/40 hover:shadow-[0_15px_40px_rgba(0,255,150,0.15)] hover:bg-white/[0.02]">
-          <div className="flex items-center gap-3 mb-2">
-            <IconPulse className="size-5 text-mint shrink-0 transition-transform group-hover:scale-110 group-hover:drop-shadow-[0_0_8px_rgba(0,255,150,0.6)]" />
-            <h3 className="font-display font-bold text-lg group-hover:text-mint transition-colors">Realtime observability</h3>
+        
+        <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+          {/* Sidebar */}
+          <div className="w-full md:w-64 bg-black/20 border-r border-arctic/10 p-4 flex flex-col gap-2 shrink-0">
+            <div className="text-xs font-mono text-muted-foreground mb-2 uppercase tracking-wider px-2">Views</div>
+            
+            <button 
+              onClick={() => setActiveTab("overview")}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 ${activeTab === "overview" ? "bg-white/10 text-foreground" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"}`}
+            >
+              <IconPulse className={`size-4 ${activeTab === "overview" ? "text-mint" : ""}`} />
+              Overview
+            </button>
+            
+            <button 
+              onClick={() => setActiveTab("topology")}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 ${activeTab === "topology" ? "bg-white/10 text-foreground" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"}`}
+            >
+              <IconFlow className={`size-4 ${activeTab === "topology" ? "text-forsythia" : ""}`} />
+              Topology
+            </button>
+            
+            <button 
+              onClick={() => setActiveTab("security")}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 ${activeTab === "security" ? "bg-white/10 text-foreground" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"}`}
+            >
+              <IconShield className={`size-4 ${activeTab === "security" ? "text-saffron" : ""}`} />
+              Security
+            </button>
           </div>
-          <p className="text-muted-foreground text-sm max-w-sm relative z-10 group-hover:text-foreground/80 transition-colors">
-            Every token, span, and decision streamed to a single timeline. Replay incidents with full causal context.
-          </p>
           
-          <div className="absolute bottom-6 left-6 right-6 h-32 bg-background/50 rounded-xl border border-arctic/10 overflow-hidden flex items-end group-hover:border-mint/30 transition-colors duration-500">
-            <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" className="overflow-visible">
-              {/* Gradient Fill */}
-              <defs>
-                <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--mint)" stopOpacity="0.4" />
-                  <stop offset="100%" stopColor="var(--mint)" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <path
-                d={`${pathData} L 100 100 L 0 100 Z`}
-                fill="url(#chartGradient)"
-                className="opacity-50 group-hover:opacity-100 transition-opacity duration-500"
-              />
-              <path
-                d={pathData}
-                fill="none"
-                stroke="var(--mint)"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="group-hover:stroke-mint group-hover:drop-shadow-[0_0_4px_rgba(0,255,150,0.8)] transition-all duration-500"
-              />
-            </svg>
+          {/* Main Content Area */}
+          <div className="flex-1 p-6 relative overflow-hidden bg-black/10">
+            {renderContent()}
           </div>
         </div>
       </div>
