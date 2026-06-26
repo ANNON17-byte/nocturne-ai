@@ -3,15 +3,19 @@ import {
   Nav,
   Hero,
   Logos,
-  Workflow,
   Stats,
   Testimonials,
   FAQ,
   CTA,
   Footer,
 } from "@/components/landing/Sections";
-import { FeatureShowcase } from "@/components/landing/FeatureShowcase";
 import { Pricing } from "@/components/landing/Pricing";
+import {
+  Capabilities,
+  Workflow,
+  Platform,
+  Observability,
+} from "@/components/landing/NewSections";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -57,8 +61,10 @@ function Landing() {
       <main id="main">
         <Hero />
         <Logos />
-        <FeatureShowcase />
+        <Platform />
+        <Capabilities />
         <Workflow />
+        <Observability />
         <Stats />
         <Pricing />
         <Testimonials />
